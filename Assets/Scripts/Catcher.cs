@@ -1,12 +1,17 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody2D), typeof(Animator))]
 public class Catcher : MonoBehaviour
 {
-    private Rigidbody2D _rb;
+    [SerializeField] private float _speed = 10f;
+    [SerializeField] private float _accelRate = 10f;
 
-    [SerializeField] private float _speed;
-    [SerializeField] private float _accelRate;
+    [Space(10)]
+    [Tooltip("The minimum velocity for animating movement.")]
+    [SerializeField] private float _animationVelocityMininum = 1f;
+
+    private Rigidbody2D _rb;
+    private Animator _animator;
 
     private float _xClampMin;
     private float _xClampMax;
@@ -14,6 +19,7 @@ public class Catcher : MonoBehaviour
     private void Start()
     {
         _rb = GetComponent<Rigidbody2D>();
+        _animator = GetComponent<Animator>();
 
         // Get horizontal screen edges
         _xClampMin = Camera.main.ViewportToWorldPoint(new(0, 0)).x + transform.localScale.x / 2;
@@ -37,5 +43,23 @@ public class Catcher : MonoBehaviour
         // Clamp the player position
         float newPosX = Mathf.Clamp(transform.position.x, _xClampMin, _xClampMax);
         transform.position = new(newPosX, transform.position.y);
+
+        AnimateMovement(input, _rb.linearVelocity.x);
+    }
+
+    private void AnimateMovement(float input, float velocity)
+    {
+        // flip the object if the player inputs left
+        if (input < 0)
+            transform.rotation = Quaternion.Euler(0, 180, 0);
+        // unflip the object if the player inputs right
+        else if (input > 0)
+            transform.rotation = Quaternion.Euler(0, 0, 0);
+
+        // if the object's velocity is high enough, change the animation.
+        if (Mathf.Abs(velocity) > _animationVelocityMininum)
+            _animator.SetBool("IsMoving", true);
+        else
+            _animator.SetBool("IsMoving", false);
     }
 }
