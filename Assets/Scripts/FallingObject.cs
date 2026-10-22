@@ -55,4 +55,13 @@ public class FallingObject : MonoBehaviour
         // Simply destroy the object. Idrc about performance optimization in a project like this.
         Destroy(gameObject);
     }
+
+    public void Caught()
+    {
+        Debug.Log("Caught: " + gameObject.name);
+        GameManager.Instance.AddPoints(_pointValue);
+
+        GameManager.Instance.TryRemoveObject(gameObject);
+        Destroy(gameObject);
+    }
 }

@@ -44,16 +44,16 @@ public class Catcher : MonoBehaviour
         float newPosX = Mathf.Clamp(transform.position.x, _xClampMin, _xClampMax);
         transform.position = new(newPosX, transform.position.y);
 
-        AnimateMovement(input, _rb.linearVelocity.x);
+        AnimateMovement(_rb.linearVelocity.x);
     }
 
-    private void AnimateMovement(float input, float velocity)
+    private void AnimateMovement(float velocity)
     {
-        // flip the object if the player inputs left
-        if (input < 0)
+        // flip the object if the velocity is negative (going left)
+        if (velocity < -0.1)
             transform.rotation = Quaternion.Euler(0, 180, 0);
-        // unflip the object if the player inputs right
-        else if (input > 0)
+        // unflip the object otherwise
+        else if (velocity > 0.1)
             transform.rotation = Quaternion.Euler(0, 0, 0);
 
         // if the object's velocity is high enough, change the animation.
@@ -61,5 +61,13 @@ public class Catcher : MonoBehaviour
             _animator.SetBool("IsMoving", true);
         else
             _animator.SetBool("IsMoving", false);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (collision.TryGetComponent(out FallingObject obj))
+        {
+            obj.Caught();
+        }
     }
 }

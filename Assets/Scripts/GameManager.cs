@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : MonoBehaviour
@@ -9,8 +10,16 @@ public class GameManager : MonoBehaviour
     [SerializeField] private float _spawnPos = 6.5f;
     [Tooltip("How much time (in seconds) to wait between each object spawn.")]
     [SerializeField] private float _spawnDelay = 2f;
+    private bool _isSpawning;
+
+    [Space(10)]
+    [SerializeField] private Fisher _fisher;
+
+    [SerializeField] private GameObject _fish;
 
     private int _points;
+
+    private readonly List<GameObject> _activeObjects = new();
     private Coroutine _spawnCoroutine;
 
     private void Awake()
@@ -22,15 +31,26 @@ public class GameManager : MonoBehaviour
             Instance = this;
     }
 
+    private void Start()
+    {
+        _fisher.MoveFishingWindow();
+    }
+
     public void AddPoints(int amount)
     {
         _points += amount;
     }
 
-    public void SpawnObjects(GameObject[] objects)
+    public void SpawnObjects(GameObject[] objects = null)
     {
+        if (objects == null)
+        {
+            GameObject[] defaultArray = { _fish, _fish, _fish, _fish };
+            objects = defaultArray;
+        }
+
         // Creates coroutine to spawn objects over time
-        if (_spawnCoroutine == null)
+        if (_spawnCoroutine != null)
             StopCoroutine(_spawnCoroutine);
         _spawnCoroutine = StartCoroutine(SpawnObjectsOverTime(objects));
     }
@@ -38,14 +58,32 @@ public class GameManager : MonoBehaviour
     private IEnumerator SpawnObjectsOverTime(GameObject[] objects)
     {
         WaitForSeconds wait = new(_spawnDelay);
+        _isSpawning = true;
         
         // Loop through each object to spawn
         for (int i = 0; i < objects.Length; i++)
         {
             // spawn object
-            Instantiate(objects[i], new Vector3(0, _spawnPos, 0), Quaternion.identity);
+            _activeObjects.Add(Instantiate(objects[i], new Vector3(0, _spawnPos, 0), Quaternion.identity));
 
             yield return wait;
+        }
+
+        _isSpawning = false;
+    }
+
+    public void TryRemoveObject(GameObject obj)
+    {
+        if (!_activeObjects.Contains(obj))
+        {
+            Debug.LogWarning(obj.name + " does not exist within the active objects list. This is not supposed to happen.");
+            return;
+        }
+
+        _activeObjects.Remove(obj);
+        if (_activeObjects.Count == 0 && !_isSpawning)
+        {
+            _fisher.MoveFishingWindow();
         }
     }
 }
