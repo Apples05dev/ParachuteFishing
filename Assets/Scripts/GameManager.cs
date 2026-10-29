@@ -41,14 +41,8 @@ public class GameManager : MonoBehaviour
         _points += amount;
     }
 
-    public void SpawnObjects(GameObject[] objects = null)
+    public void SpawnObjects(GameObject[] objects)
     {
-        if (objects == null)
-        {
-            GameObject[] defaultArray = { _fish, _fish, _fish, _fish };
-            objects = defaultArray;
-        }
-
         // Creates coroutine to spawn objects over time
         if (_spawnCoroutine != null)
             StopCoroutine(_spawnCoroutine);

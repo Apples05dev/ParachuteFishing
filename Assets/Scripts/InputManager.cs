@@ -9,15 +9,16 @@ public class InputManager : MonoBehaviour
     [SerializeField] private InputActionReference _actionInput;
 
     [SerializeField] private Catcher _catcher;
+    [SerializeField] private Fisher _fisher;
 
 
     private void OnEnable()
     {
-        _actionInput.action.performed += Interact;
+        _actionInput.action.performed += Action;
     }
     private void OnDisable()
     {
-        _actionInput.action.performed -= Interact;
+        _actionInput.action.performed -= Action;
     }
 
     private void FixedUpdate()
@@ -25,8 +26,8 @@ public class InputManager : MonoBehaviour
         _catcher.Move(_movementInput.action.ReadValue<float>());
     }
 
-    public void Interact(InputAction.CallbackContext context)
+    public void Action(InputAction.CallbackContext context)
     {
-        GameManager.Instance.SpawnObjects();
+        _fisher.OnPlayerInput();
     }
 }

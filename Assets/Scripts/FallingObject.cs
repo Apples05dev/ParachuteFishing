@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class FallingObject : MonoBehaviour
 {
+    public float SpawnWeight; // the higher the number, the higher the chance of spawning this object when generating a list of objects to spawn.
     [SerializeField] private int _pointValue;
 
     // minimum & maximum values for random speed
@@ -52,7 +53,8 @@ public class FallingObject : MonoBehaviour
         if (posY + transform.localScale.y > _clampMax.y)
             return;
 
-        // Simply destroy the object. Idrc about performance optimization in a project like this.
+        // Simply remove & destroy the object. Idrc about performance optimization in a project like this.
+        GameManager.Instance.TryRemoveObject(gameObject);
         Destroy(gameObject);
     }
 
