@@ -49,10 +49,9 @@ public class Catcher : MonoBehaviour
 
     private void AnimateMovement(float velocity)
     {
-        // flip the object if the velocity is negative (going left)
+        // flip the object if the velocity is negative (going left), unflip the object otherwise.
         if (velocity < -0.1)
             transform.rotation = Quaternion.Euler(0, 180, 0);
-        // unflip the object otherwise
         else if (velocity > 0.1)
             transform.rotation = Quaternion.Euler(0, 0, 0);
 

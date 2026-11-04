@@ -14,15 +14,18 @@ public class InputManager : MonoBehaviour
 
     private void OnEnable()
     {
+        // Subscribe to events.
         _actionInput.action.performed += Action;
     }
     private void OnDisable()
     {
+        // Unsubscribe from events.
         _actionInput.action.performed -= Action;
     }
 
     private void FixedUpdate()
     {
+        // Called in FixedUpdate since it involves physics.
         _catcher.Move(_movementInput.action.ReadValue<float>());
     }
 

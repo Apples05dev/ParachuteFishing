@@ -17,10 +17,20 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private GameObject _fish;
 
-    private int _points;
-
     private readonly List<GameObject> _activeObjects = new();
     private Coroutine _spawnCoroutine;
+
+    private int _points;
+    public int Points
+    {
+        get { return _points; }
+        set
+        {
+            _points = value;
+
+            // TODO: Update UI
+        }
+    }
 
     private void Awake()
     {
@@ -34,11 +44,6 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         _fisher.MoveFishingWindow();
-    }
-
-    public void AddPoints(int amount)
-    {
-        _points += amount;
     }
 
     public void SpawnObjects(GameObject[] objects)
@@ -79,5 +84,7 @@ public class GameManager : MonoBehaviour
         {
             _fisher.MoveFishingWindow();
         }
+
+        Destroy(obj); // Usually I'd use object pooling, but I don't think that's necessary when there's only like 10 objects active at once max.
     }
 }

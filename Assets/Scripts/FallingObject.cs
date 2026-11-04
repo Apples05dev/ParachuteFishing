@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class FallingObject : MonoBehaviour
 {
-    public float SpawnWeight; // the higher the number, the higher the chance of spawning this object when generating a list of objects to spawn.
+    [Tooltip("The higher the number, the higher the chance of spawning this object when generating a list of objects to spawn.")]
+    public float SpawnWeight;
     [SerializeField] private int _pointValue;
 
     // minimum & maximum values for random speed
@@ -49,21 +50,17 @@ public class FallingObject : MonoBehaviour
 
     private void CheckBottom(float posY)
     {
-        // only continue if the object is below the maximum y value. LocalScale isn't divided by 2 to add a bit of extra wiggle-room.
+        // Since this method is called every frame, only continue if the object is below the maximum y value. LocalScale isn't divided by 2 to add a bit of extra wiggle-room.
         if (posY + transform.localScale.y > _clampMax.y)
             return;
 
-        // Simply remove & destroy the object. Idrc about performance optimization in a project like this.
         GameManager.Instance.TryRemoveObject(gameObject);
-        Destroy(gameObject);
     }
 
     public void Caught()
     {
-        Debug.Log("Caught: " + gameObject.name);
-        GameManager.Instance.AddPoints(_pointValue);
-
+        // Debug.Log("Caught: " + gameObject.name);
+        GameManager.Instance.Points += _pointValue;
         GameManager.Instance.TryRemoveObject(gameObject);
-        Destroy(gameObject);
     }
 }
