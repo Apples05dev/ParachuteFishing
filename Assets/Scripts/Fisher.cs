@@ -4,13 +4,17 @@ using UnityEngine;
 
 public class Fisher : MonoBehaviour
 {
-    [Header("Screen Move Variables")]
+    [Header("Screen Variables")]
     [SerializeField] private float _inPos = 1.7f; // Position while in view.
     [SerializeField] private float _outPos = 7.5f; // Position while out of view.
     [SerializeField] private float _moveTime = 1f; // Time to move in and out of view.
     [SerializeField] private AnimationCurve _moveCurve; // Animation curve for movement lerping.
     private Coroutine _moveCoroutine;
     private bool _isIn;
+
+    [Space(10)]
+    [SerializeField] private GameObject _QTE_Popup;
+    private Animator _shellyAnimator;
 
     [Header("Fishing Variables")]
     [Tooltip("Minimum time for how long the game will wait with a catch-QTE")]
@@ -40,6 +44,12 @@ public class Fisher : MonoBehaviour
     private bool _canInput;
     private bool _inputPressed;
 
+    private void Awake()
+    {
+        // Make sure this is done before Start is called, since the component is needed elsewhere in Start.
+        _shellyAnimator = GetComponentInChildren<Animator>();
+    }
+
     private void Start()
     {
         // Create new near-identical arrays for accessing the falling object scripts so GetComponent doesn't need to be used at runtime.
@@ -50,6 +60,8 @@ public class Fisher : MonoBehaviour
         _trashObjectScripts = new FallingObject[_trashObjects.Length];
         for (int i = 0; i < _fishObjects.Length; i++)
             _trashObjectScripts[i] = _trashObjects[i].GetComponent<FallingObject>();
+
+        _QTE_Popup.SetActive(false);
     }
 
     public void OnPlayerInput()
@@ -72,7 +84,7 @@ public class Fisher : MonoBehaviour
         float waitTime = UnityEngine.Random.Range(_minWaitTime, _maxWaitTime);
         yield return new WaitForSeconds(waitTime);
 
-        // TODO : visuals & sfx
+        // TODO -> visuals & sfx
 
         StartCoroutine(WaitForInput());
     }
@@ -82,13 +94,21 @@ public class Fisher : MonoBehaviour
         float t = 0;
         WaitForEndOfFrame wait = new();
 
+        // Animate
+        _shellyAnimator.SetTrigger("Catch");
+        _QTE_Popup.SetActive(true);
+
         _canInput = true;
 
         while (t < _maxReactTime)
         {
             if (_inputPressed)
             {
+                // Success
                 CreateFish(t);
+
+                _shellyAnimator.SetTrigger("Success");
+                MoveFishingWindow();
                 yield break;
             }
 
@@ -96,14 +116,21 @@ public class Fisher : MonoBehaviour
             yield return wait;
         }
 
-        // TODO : Fail state
+        // Fail (spawns a single piece of trash)
+        GameObject[] singleTrashObject = { _trashObjects[GetRandomObjectIndex(_trashObjectScripts)] };
+        GameManager.Instance.SpawnObjects(singleTrashObject);
+
+        _shellyAnimator.SetTrigger("Fail");
+        MoveFishingWindow();
     }
     
     private void CreateFish(float reactionTime)
     {
-        int fishCount = Mathf.RoundToInt(Mathf.Lerp(1, _maxFishCount, reactionTime / _maxReactTime));
+        // Calculate how many fish to spawn based on the player's reaction time.
+        int fishCount = Mathf.RoundToInt(Mathf.Lerp(_maxFishCount, 1, reactionTime / _maxReactTime));
         GameObject[] objectsToSpawn = new GameObject[fishCount];
 
+        // Generate fish.
         for (int i = 0; i < fishCount; i++)
         {
             if (RollForTrash())
@@ -113,6 +140,7 @@ public class Fisher : MonoBehaviour
         }
 
         GameManager.Instance.SpawnObjects(objectsToSpawn);
+        _QTE_Popup.SetActive(false); // Make sure to turn off the popup whenever fish are created
     }
 
     private bool RollForTrash()
@@ -182,7 +210,9 @@ public class Fisher : MonoBehaviour
 
         if (_isIn)
             StartFishing();
-        // else
-            // GameManager.Instance.SpawnObjects(); // WIP
+        else
+        {
+            _shellyAnimator.SetTrigger("Reset");
+        }
     }
 }

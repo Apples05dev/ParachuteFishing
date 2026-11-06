@@ -14,6 +14,10 @@ public class FallingObject : MonoBehaviour
     private Vector2 _clampMin; // minimum x and y values based on screen size
     private Vector2 _clampMax; // maximum x and y values based on screen size
 
+    [Space(10)]
+    [SerializeField] private bool _animateSpin = true;
+    [SerializeField] private float _spinSpeed = -2f;
+
     private void Start()
     {
         // Get screen edges
@@ -34,6 +38,9 @@ public class FallingObject : MonoBehaviour
         transform.position = new Vector2(transform.position.x, transform.position.y) + _speed * Time.deltaTime;
 
         CheckBottom(transform.position.y);
+
+        if (_animateSpin)
+            AnimateSpin(_spinSpeed);
     }
 
     private void CalculateSpeed(float posX, float sizeX)
@@ -55,6 +62,11 @@ public class FallingObject : MonoBehaviour
             return;
 
         GameManager.Instance.TryRemoveObject(gameObject);
+    }
+
+    private void AnimateSpin(float speed)
+    {
+        transform.Rotate(0, 0, speed * Time.deltaTime);
     }
 
     public void Caught()
