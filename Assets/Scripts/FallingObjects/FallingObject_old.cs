@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class FallingObject : MonoBehaviour
+public class FallingObject_old : MonoBehaviour
 {
     [Tooltip("The higher the number, the higher the chance of spawning this object when generating a list of objects to spawn.")]
     public float SpawnWeight;
@@ -61,7 +61,7 @@ public class FallingObject : MonoBehaviour
         if (posY + transform.localScale.y > _clampMax.y)
             return;
 
-        GameManager.Instance.TryRemoveObject(gameObject);
+        // GameManager.Instance.TryRemoveObject(gameObject);
     }
 
     private void AnimateSpin(float speed)
@@ -73,6 +73,6 @@ public class FallingObject : MonoBehaviour
     {
         // Debug.Log("Caught: " + gameObject.name);
         GameManager.Instance.Points += _pointValue;
-        GameManager.Instance.TryRemoveObject(gameObject);
+        // GameManager.Instance.TryRemoveObject(gameObject);
     }
 }

@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8098362639635544719}
   - component: {fileID: 4998896815816536076}
   - component: {fileID: 4095922656840296434}
-  - component: {fileID: 5104329309275890465}
+  - component: {fileID: 7924978595454383489}
   m_Layer: 0
   m_Name: Trash_Tire
   m_TagString: Untagged
@@ -139,7 +139,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
---- !u!114 &5104329309275890465
+--- !u!114 &7924978595454383489
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -148,12 +148,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4930751027338139892}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bb4c15cfe694e1a43b861a7f3a58dda3, type: 3}
+  m_Script: {fileID: 11500000, guid: f122724f16c64c349ade47aeeca25f88, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FallingObject
-  SpawnWeight: 50
-  _pointValue: -3
-  _minSpeed: {x: 8, y: 2}
-  _maxSpeed: {x: 13, y: 4}
-  _animateSpin: 1
+  m_EditorClassIdentifier: Assembly-CSharp::SmallFry
+  _spawnWeight: 50
+  _pointValue: -2
+  _speed: {x: 2, y: 4}
+  _speedOffset: {x: 0.5, y: 1}
   _spinSpeed: -200

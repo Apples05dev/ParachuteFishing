@@ -1,14 +1,13 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[RequireComponent(typeof(PlayerInput))]
 public class InputManager : MonoBehaviour
 {
     public static InputManager Instance;
 
     [SerializeField] private InputActionReference _movementInput;
     [SerializeField] private InputActionReference _actionInput;
+    [SerializeField] private InputActionReference _swapInput;
 
     [SerializeField] private Catcher _catcher;
     [SerializeField] private Fisher _fisher;
@@ -18,11 +17,13 @@ public class InputManager : MonoBehaviour
     {
         // Subscribe to events.
         _actionInput.action.performed += ActionPerformed;
+        _swapInput.action.performed += SwapPerformed;
     }
     private void OnDisable()
     {
         // Unsubscribe from events.
         _actionInput.action.performed -= ActionPerformed;
+        _swapInput.action.performed -= SwapPerformed;
     }
 
     private void Start()
@@ -36,12 +37,19 @@ public class InputManager : MonoBehaviour
     private void FixedUpdate()
     {
         // Called in FixedUpdate since it involves physics.
-        _catcher.Move(_movementInput.action.ReadValue<float>());
-        _catcher.Jump(_actionInput.action.IsPressed());
+        float inputValue = GameManager.Instance.ActiveCharacter == PlayerCharacter.Catcher ? _movementInput.action.ReadValue<float>() : 0;
+        _catcher.Move(inputValue);
+        _catcher.Jump(GameManager.Instance.ActiveCharacter == PlayerCharacter.Catcher && _actionInput.action.IsPressed());
     }
 
     public void ActionPerformed(InputAction.CallbackContext context)
     {
-        _fisher.OnPlayerInput();
+        if (GameManager.Instance.ActiveCharacter == PlayerCharacter.Fisher) _fisher.OnPlayerInput();
+    }
+
+    public void SwapPerformed(InputAction.CallbackContext context)
+    {
+        // Currently unused, for the second iteration build.
+        // GameManager.Instance.TrySwapCharacter();
     }
 }

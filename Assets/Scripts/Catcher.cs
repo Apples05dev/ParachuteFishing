@@ -1,16 +1,15 @@
 using UnityEngine;
 
-// [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody2D))]
 public class Catcher : MonoBehaviour
 {
     [SerializeField] private float _moveSpeed = 10f;
     [SerializeField] private float _accelRate = 10f;
 
-    [SerializeField] private float _jumpForce = 10f;
-    [SerializeField] private float _fallForce = 10f;
-    [SerializeField] private float _jumpTime = 0.5f;
-    private float _jumpTimeProgress = 0f;
-
+    [Header("Jump")]
+    [SerializeField] private float _jumpForce = 160f;
+    [SerializeField] private float _fallForce = 125f;
+    [SerializeField] private float _jumpTime = 0.15f;
 
     [Space(10)]
     [Tooltip("The minimum velocity for animating movement.")]
@@ -19,8 +18,12 @@ public class Catcher : MonoBehaviour
     private Rigidbody2D _rb;
     private Animator _animator;
 
+    // Movement
     private float _xClampMin;
     private float _xClampMax;
+
+    // Jump
+    private float _jumpTimeProgress = 0f;
 
     private void Start()
     {
