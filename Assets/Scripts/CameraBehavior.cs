@@ -20,6 +20,8 @@ public class CameraBehavior : MonoBehaviour
     private Vector3 _cameraPosition; // The position the camera should be in. A separate global variable to account for OffsetCameraFromTarget() changing the target position each frame.
     private Coroutine _cameraMoveCoroutine;
 
+    private float _defaultYValue; // temp fix
+
     private void Start()
     {
         _cameraCenter = transform.position;
@@ -32,7 +34,7 @@ public class CameraBehavior : MonoBehaviour
         float offsetMultiplier = Mathf.Clamp(target.position.x / rightCameraBorder, -1, 1);
 
         float cameraPosX = _cameraCenter.x + _maxMoveAlong * offsetMultiplier;
-        _cameraPosition = new Vector3(cameraPosX, target.position.y + _verticalOffset, transform.position.z);
+        _cameraPosition = new Vector3(cameraPosX, _cameraCenter.y, transform.position.z);
 
         // Directly set position if the camera isn't actively in motion
         if (_cameraMoveCoroutine == null)

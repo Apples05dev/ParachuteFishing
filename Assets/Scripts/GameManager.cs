@@ -71,7 +71,7 @@ public class GameManager : MonoBehaviour
     private void Update()
     {
         // Animate Camera if playing as Catcher
-        if (ActiveCharacter == PlayerCharacter.Catcher)
+        if (ActiveCharacter == PlayerCharacter.Catcher && _catcher != null)
             _camBehavior.FollowTarget(_catcher.transform);
 
         // Update active Falling Objects
